@@ -1,0 +1,21 @@
+Build AI-powered models to extract clinical insights from unstructured health data — including lab results, vital signs, and doctor notes
+
+Background
+
+One of the most critical bottlenecks in modern healthcare is the inability to holistically analyze heterogeneous patient data. Lab results, vital signs, and free-text clinical notes are rarely processed together — yet together they tell the full story of a patient's health trajectory. Existing scoring systems remain largely static, limited in parameters, and disconnected from real-time clinical realities. The Challenge This competition invites participants to tackle three interconnected problems:
+
+Unstructured Data Processing Using Natural Language Processing (NLP) techniques, extract meaningful clinical features from scattered doctor notes, nurse observations, and discharge (epikriz) reports.
+Dynamic Health Scoring Through literature review and data analytics, define new-generation health parameters that are mathematically meaningful and clinically valid — parameters that represent a patient's overall health status or systemic functions beyond what current scoring systems capture.
+Clinical & Operational Prediction Using machine learning and AI, predict:
+Patient prognosis Length of Stay (LOS) Examination and procedure needs Hospital resource allocation requirements
+
+What We Expect From You Participants are not only expected to write code — they are expected to pioneer the digital representation of human health by translating medical literature into mathematical models. The best submissions will demonstrate:
+
+Rigorous data preprocessing and feature engineering Clinically grounded and interpretable health scoring approaches Strong predictive performance on the provided dataset Clear documentation and reproducibility
+
+ 
+
+Requirements
+About This Competition
+
+This competition is Phase 1 of the Acıbadem University "Future of Health Technologies" Hackathon (ACUHIT). The top 16 finalist teams, selected based on their Kaggle submissions and a supporting 10-minute video presentation, will be invited to the 48-hour on-campus hackathon held on March 6–8, 2026 at Acıbadem Mehmet Ali Aydınlar University, Istanbul. Winning projects will be recognized under the "Kerem Aydınlar Health Technology & Innovation Awards" — a prize dedicated to honoring young talent shaping the future of healthcare.

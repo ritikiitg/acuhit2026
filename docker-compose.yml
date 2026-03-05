@@ -1,0 +1,41 @@
+# ============================================================================
+# ICTS — Docker Compose Orchestration
+# ============================================================================
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+    container_name: icts-api
+    ports:
+      - "${ICTS_API_PORT:-8000}:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    container_name: icts-dashboard
+    ports:
+      - "${ICTS_DASHBOARD_PORT:-8501}:8501"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

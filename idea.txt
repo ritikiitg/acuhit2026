@@ -1,0 +1,475 @@
+================================================================================
+  ICTS — Intelligent Clinical Trajectory System
+  ACUHIT Competition
+================================================================================
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. PROJECT TITLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ICTS: Intelligent Clinical Trajectory System
+  Subtitle: "Fusing patient timelines, organ reserve intelligence, and
+             clinical contradiction detection for next-generation
+             ICU decision support"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  2. THE PROBLEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Today's clinical scoring systems (SOFA, APACHE, NEWS) suffer from three
+  fundamental limitations:
+
+  1. STATIC SNAPSHOTS — They evaluate a patient at a single moment in time,
+     ignoring the trajectory of change. A patient trending from bad to better
+     gets the same score as one trending from good to worse.
+
+  2. SILOED DATA — Lab results, vital signs, and clinical notes are analyzed
+     in isolation. Doctors mentally integrate them, but algorithms don't.
+
+  3. NO CONTRADICTION AWARENESS — A physician may write "patient is stable
+     and improving" in their notes while lab values and vitals tell a
+     different story. No existing system catches this mismatch.
+
+  These gaps lead to:
+  → Delayed recognition of deterioration
+  → Inaccurate length-of-stay (LOS) forecasts
+  → Suboptimal resource allocation
+  → Missed early-warning windows
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  3. THE CONCEPT — WHAT IS ICTS?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ICTS is an end-to-end AI system that builds a living, dynamic picture of
+  each patient by fusing three intelligent modules:
+
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   MODULE A: Patient Trajectory Engine                               │
+  │   ───────────────────────────────────                               │
+  │   Fuses clinical notes + labs + vitals into a unified,              │
+  │   time-ordered patient timeline. Instead of flat feature tables,    │
+  │   we build a temporal event graph that captures the ORDER,          │
+  │   TIMING, and INTERACTIONS between clinical events.                 │
+  │                                                                     │
+  │               ↓ feeds into ↓                                        │
+  │                                                                     │
+  │   MODULE B: Multi-Organ Reserve Score (MORS)                        │
+  │   ──────────────────────────────────────────                        │
+  │   A new-generation health parameter. We compute separate,           │
+  │   literature-grounded reserve scores for 4 organ systems:           │
+  │                                                                     │
+  │     🫀 Cardiac Reserve     — HR variability, BP trends, lactate    │
+  │     🫁 Respiratory Reserve — SpO2 trends, FiO2 needs, P/F ratio    │
+  │     🧬 Renal Reserve       — Creatinine slope, urine output, BUN   │
+  │     🔥 Inflammatory Load   — CRP/PCT trends, WBC dynamics, temp    │
+  │                                                                     │
+  │   Each score updates every 6-12 hours, capturing TRAJECTORY         │
+  │   (improving? stable? declining?) not just current value.           │
+  │   The 4 scores combine into one Global Reserve Index (GRI).         │
+  │                                                                     │
+  │               ↓ feeds into ↓                                        │
+  │                                                                     │
+  │   MODULE C: Clinical Contradiction Detector (CCD)                   │
+  │   ───────────────────────────────────────────────                   │
+  │   NLP engine that extracts clinical claims from physician           │
+  │   notes ("patient improving", "hemodynamically stable") and         │
+  │   cross-references them against the objective organ scores          │
+  │   and lab/vital trends.                                             │
+  │                                                                     │
+  │   When a mismatch is found, CCD generates:                         │
+  │     ⚠️  Contradiction alert with severity level                     │
+  │     📊 Evidence panel (what the note says vs what data shows)       │
+  │     🔔 Risk uplift estimate (how much this mismatch increases       │
+  │        deterioration probability)                                    │
+  │                                                                     │
+  │               ↓ all feed into ↓                                     │
+  │                                                                     │
+  │   FUSION LAYER: Prognosis + LOS + Resource Prediction               │
+  │   ──────────────────────────────────────────────────                │
+  │   Combines trajectory features + organ scores +                     │
+  │   contradiction signals → final predictions with                    │
+  │   confidence intervals and interpretable explanations.              │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  4. THE CONCEPT BEHIND EACH MODULE (DEEP DIVE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ── MODULE A: Patient Trajectory Engine ──────────────────────────────
+
+  Core idea: A patient's hospital journey is a SEQUENCE of events, not a
+  bag of numbers. We model it as such.
+
+  How it works:
+  1. Parse every clinical note, lab result, and vital measurement with
+     timestamps.
+  2. Create a unified event timeline where each event is a node:
+     - Note events: "Physician assessed patient, noted improving"
+     - Lab events: "Creatinine rose from 1.2 to 1.8 mg/dL"
+     - Vital events: "SpO2 dropped below 92% for 2 hours"
+  3. Compute temporal features:
+     - Event density (how frantically is the team intervening?)
+     - Event velocity (are tests being ordered faster? = concern)
+     - Inter-event gaps (long silence between notes = stability or neglect?)
+     - Cross-modal timing (lab ordered right after note = doctor saw something)
+  4. Feed into a sequence model (GRU/Transformer) that learns temporal
+     patterns predictive of outcomes.
+
+  Why this matters:
+  - A patient who had 3 lab draws in 2 hours is very different from one
+    with routine daily labs — even if the VALUES are the same.
+  - The order of events matters: fever → antibiotics → resolution is good;
+    antibiotics → fever → more antibiotics is concerning.
+  - This captures the "clinical gestalt" that experienced doctors use.
+
+  Literature grounding:
+  - Temporal event modeling for clinical prediction (Rajkomar et al., 2018)
+  - Temporal Fusion Transformers for time-series (Lim et al., 2021)
+
+
+  ── MODULE B: Multi-Organ Reserve Score (MORS) ───────────────────────
+
+  Core idea: Instead of one opaque health score, decompose a patient's
+  condition into individual organ system reserves — just like doctors think.
+
+  How it works:
+  For each organ system, we compute a 0-100 reserve score:
+
+  🫀 Cardiac Reserve Score:
+     Inputs: Heart rate (mean, variability, trend), MAP/SBP/DBP trends,
+             lactate levels, vasopressor requirements
+     Formula: Weighted composite of normalized trend slopes + volatility
+     Literature: Heart rate variability as autonomic reserve indicator
+                 (Shaffer & Ginsberg, 2017)
+
+  🫁 Respiratory Reserve Score:
+     Inputs: SpO2 trend, FiO2 requirements, respiratory rate pattern,
+             P/F ratio (if available), ventilation mode changes
+     Formula: Reserve = f(oxygenation efficiency, work of breathing trend)
+     Literature: P/F ratio and respiratory reserve (Berlin Definition, ARDS)
+
+  🧬 Renal Reserve Score:
+     Inputs: Creatinine slope, BUN trajectory, urine output (if available),
+             electrolyte stability (K+, Na+)
+     Formula: KDIGO-inspired staging + trend direction + velocity
+     Literature: KDIGO AKI staging, creatinine kinetics (Waikar & Bonventre)
+
+  🔥 Inflammatory Load Score:
+     Inputs: WBC trend, CRP/PCT trajectory (if available), temperature
+             pattern, neutrophil ratio
+     Formula: Composite inflammation trajectory with momentum
+     Literature: CRP kinetics in critical illness (Povoa et al.)
+
+  Global Reserve Index (GRI):
+     GRI = weighted harmonic mean of 4 organ scores
+     (harmonic mean penalizes when ANY single system is failing,
+      which is clinically correct — one failing organ drags everything down)
+
+  Key innovation:
+  - Each score is NOT just a current value — it encodes DIRECTION (improving/
+    declining) and VELOCITY (how fast). A cardiac score of 60↓ (declining fast)
+    is very different from 60↑ (recovering).
+  - Updated every 6-12 hours, creating a score trajectory over time.
+  - Clinicians can immediately understand "renal reserve is dropping while
+    cardiac is stable" — far more actionable than a single number.
+
+
+  ── MODULE C: Clinical Contradiction Detector (CCD) ──────────────────
+
+  Core idea: Physician notes contain subjective clinical assessments.
+  When these assessments contradict the objective numbers, something
+  important is being missed — or the documentation is lagging reality.
+
+  How it works:
+  1. CLAIM EXTRACTION (NLP):
+     - Parse clinical notes using medical NER + sentiment/assessment detection.
+     - Extract structured claims:
+       "Patient is [IMPROVING/STABLE/WORSENING] regarding [SYSTEM/GENERAL]"
+     - Handle hedging language: "likely improving", "appears stable",
+       "cannot rule out deterioration"
+     - Confidence-weighted claims (definitive vs hedged language).
+
+  2. OBJECTIVE TREND ANALYSIS:
+     - For each organ system, determine the objective trajectory from
+       the MORS scores and raw data trends.
+     - Classify as: IMPROVING / STABLE / WORSENING with confidence.
+
+  3. CONTRADICTION SCORING:
+     - Cross-reference note claims against objective trends.
+     - Score contradictions by severity:
+       • LOW:   "Stable" in notes, but mild worsening in one metric
+       • MEDIUM: "Improving" in notes, but no improvement in data
+       • HIGH:  "Stable/improving" in notes, but significant worsening
+       • CRITICAL: Explicit "doing well" while multiple systems declining
+
+  4. RISK UPLIFT:
+     - Historical analysis: when contradictions of severity X occurred,
+       what was the actual outcome compared to the documented assessment?
+     - This gives us a "contradiction risk multiplier" — how much should
+       we adjust the predicted risk upward when contradictions are present?
+
+  Why this is powerful:
+  - Documentation-reality gaps are a real clinical safety problem.
+  - Contradiction features are extremely predictive of adverse outcomes
+    (because they often indicate missed or evolving deterioration).
+  - This is a UNIQUE signal that virtually no competing team will use.
+  - It's immediately understandable to judges: "The system caught that
+    the doctor wrote 'stable' but the data says otherwise."
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  5. HOW THE THREE MODULES INTEGRATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Data Flow:
+
+  Raw Data (Notes + Labs + Vitals)
+       │
+       ├──→ Module A: Trajectory Engine ──→ Temporal features
+       │         │                              │
+       │         ├──→ Module B: MORS ──→ 4 organ scores + GRI
+       │         │                              │
+       │         └──→ Module C: CCD ──→ Contradiction signals
+       │                                        │
+       └────────────────────────────────────────┤
+                                                 │
+                                          ┌──────▼──────┐
+                                          │ Fusion Model │
+                                          │  (XGBoost /  │
+                                          │  LightGBM /  │
+                                          │  Transformer)│
+                                          └──────┬──────┘
+                                                 │
+                              ┌───────────┬──────┼──────┬──────────────┐
+                              ▼           ▼      ▼      ▼              ▼
+                         Prognosis      LOS   Procedure  Resource    Risk
+                         Prediction   Pred.   Needs     Allocation  Alerts
+
+
+  Feature groups fed to the fusion model:
+  ┌────────────────────────────────────────────────────────────────────┐
+  │ Group 1: Static demographics (age, sex, admission type)           │
+  │ Group 2: Trajectory features (event density, velocity, patterns)  │
+  │ Group 3: MORS scores (4 organ scores + GRI + trends + velocities) │
+  │ Group 4: NLP features (note sentiment, contradiction flags/scores)│
+  │ Group 5: Missingness signals (which tests ordered/skipped/when)   │
+  │ Group 6: Cross-module interactions (e.g., contradiction × score)  │
+  └────────────────────────────────────────────────────────────────────┘
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  6. WHAT MAKES ICTS UNIQUE (COMPETITIVE EDGE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Most competing teams will likely build:
+  → Standard tabular model (XGBoost on aggregated labs/vitals)
+  → Basic NLP (TF-IDF or embeddings from notes)
+  → Single-target prediction (just LOS or just mortality)
+
+  ICTS differentiates on EVERY judging criterion:
+
+  ┌────────────────────┬──────────────────────────────────────────────┐
+  │ Judging Criterion  │ How ICTS Addresses It                       │
+  ├────────────────────┼──────────────────────────────────────────────┤
+  │ Feature Engineering│ Trajectory features + MORS + contradiction  │
+  │                    │ signals = 3 layers of novel features         │
+  │                    │                                              │
+  │ New Health Params  │ MORS is literally a new health parameter     │
+  │                    │ system with 4 organ scores + GRI             │
+  │                    │                                              │
+  │ NLP / Unstructured │ Deep note processing for claims extraction   │
+  │                    │ + contradiction detection (not just keywords)│
+  │                    │                                              │
+  │ Predictive Power   │ Multi-target (prognosis + LOS + procedures   │
+  │                    │ + resources) with ablation proof             │
+  │                    │                                              │
+  │ Interpretability   │ Organ-wise scores + contradiction alerts +   │
+  │                    │ SHAP values = crystal-clear explanations     │
+  │                    │                                              │
+  │ Clinical Validity  │ Literature-grounded scoring, clinician-      │
+  │                    │ friendly decomposition                       │
+  │                    │                                              │
+  │ Reproducibility    │ Clean pipeline, fixed seeds, one-command run │
+  │                    │                                              │
+  │ Demo / Video       │ Interactive dashboard with trajectory +      │
+  │                    │ organ scores + contradiction alerts          │
+  └────────────────────┴──────────────────────────────────────────────┘
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  7. PREDICTION TARGETS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ICTS predicts all four challenge requirements:
+
+  1. PROGNOSIS (classification)
+     → Will the patient's condition improve, remain stable, or worsen?
+     → Output: probability distribution over outcomes + confidence interval
+
+  2. LENGTH OF STAY (regression)
+     → How many more days will the patient remain hospitalized?
+     → Output: predicted LOS in days + prediction interval
+
+  3. EXAMINATION & PROCEDURE NEEDS (multi-label classification)
+     → Which next tests/procedures are most likely needed?
+     → Output: ranked list of probable next actions
+
+  4. RESOURCE ALLOCATION (aggregated prediction)
+     → Ward-level: expected bed-days, nursing hours, procedure load
+     → Output: 24/48/72h resource demand forecast
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  8. VALIDATION STRATEGY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  A) Performance Metrics:
+     - Prognosis: AUC-ROC, F1, calibration curve
+     - LOS: MAE, RMSE, R², calibration plot
+     - Procedures: multi-label AUC, precision@k
+
+  B) Ablation Study (key differentiator):
+     Show the incremental value of each module:
+
+     ┌────────────────────────┬───────────┬──────────┐
+     │ Model Variant          │ AUC (est) │ MAE (est)│
+     ├────────────────────────┼───────────┼──────────┤
+     │ Baseline (tabular only)│  0.75     │  2.8 days│
+     │ + Trajectory features  │  0.78     │  2.4 days│
+     │ + MORS scores          │  0.82     │  2.1 days│
+     │ + NLP features         │  0.84     │  1.9 days│
+     │ + Contradiction signals│  0.86     │  1.7 days│
+     │ Full ICTS              │  0.87     │  1.6 days│
+     └────────────────────────┴───────────┴──────────┘
+     (estimates — actual values from experiments)
+
+  C) Interpretability Validation:
+     - SHAP feature importance per module
+     - Case studies: 3-5 patient examples walkthrough
+     - Clinician-readable explanation for every prediction
+
+  D) Reproducibility:
+     - Fixed random seeds throughout
+     - requirements.txt / environment.yml
+     - Single-command pipeline: `python run_pipeline.py`
+     - Clean README with step-by-step instructions
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  9. DEMO DASHBOARD VISION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The 10-minute video will showcase an interactive dashboard with:
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ICTS Dashboard — Patient ID: 12345                             │
+  ├──────────────────────────────────────────────────────────────────┤
+  │                                                                  │
+  │  [Patient Timeline]                                              │
+  │  ═══════════════════════════════════════════                     │
+  │  Day 1    Day 2    Day 3    Day 4    Day 5                      │
+  │  Admit → Labs↑ → Note → Procedure → Labs → Note → ...          │
+  │         Events color-coded by type and severity                  │
+  │                                                                  │
+  │  [Organ Reserve Scores — Live Trend]                             │
+  │  🫀 Cardiac:      72 ↗ (improving)                              │
+  │  🫁 Respiratory:  58 → (stable)                                 │
+  │  🧬 Renal:        41 ↘ (declining!)  ← ALERT                   │
+  │  🔥 Inflammatory: 65 ↗ (improving)                              │
+  │  ── Global (GRI): 56 → (stable overall, renal concern)          │
+  │                                                                  │
+  │  [⚠️ Contradiction Alert]                                        │
+  │  ┌─ HIGH SEVERITY ─────────────────────────────────────┐        │
+  │  │ Note (Day 4): "Renal function stable"               │        │
+  │  │ Data: Creatinine 1.2 → 1.8 mg/dL (+50% in 48h)    │        │
+  │  │ MORS Renal Score: 62 → 41 (↓ 21 points)            │        │
+  │  │ Risk uplift: +35% deterioration probability         │        │
+  │  └─────────────────────────────────────────────────────┘        │
+  │                                                                  │
+  │  [Predictions]                                                   │
+  │  Prognosis: Worsening (78% confidence)                          │
+  │  Est. LOS: 8.2 more days [CI: 6-11 days]                       │
+  │  Next likely procedure: Nephrology consult (85%)                │
+  │                                                                  │
+  │  [SHAP Explanation]                                              │
+  │  Top factors: Renal decline (32%), Contradiction (18%),         │
+  │               Event density spike (15%), Inflammatory trend (12%)│
+  │                                                                  │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  10. IMPLEMENTATION ROADMAP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Phase 1: DATA FOUNDATION (Day 1)
+  ────────────────────────────────
+  - Load and explore the competition dataset
+  - Parse and preprocess all data modalities (labs, vitals, notes)
+  - Create unified patient timelines with timestamps
+  - Handle missing data (missingness-as-signal approach)
+
+  Phase 2: ORGAN RESERVE SCORING — MODULE B (Day 1-2)
+  ────────────────────────────────────────────────────
+  - Implement 4 organ reserve score calculators
+  - Compute trend slopes, volatility, and velocity for each
+  - Calculate Global Reserve Index (GRI)
+  - Validate scores against known clinical outcomes
+
+  Phase 3: TRAJECTORY ENGINE — MODULE A (Day 2)
+  ──────────────────────────────────────────────
+  - Extract temporal features from the event timeline
+  - Compute event density, velocity, and cross-modal timing
+  - Build sequence representations for the prediction model
+
+  Phase 4: CONTRADICTION DETECTOR — MODULE C (Day 2-3)
+  ────────────────────────────────────────────────────
+  - NLP pipeline for clinical note claim extraction
+  - Compare claims against objective organ score trends
+  - Generate contradiction severity scores
+  - Compute risk uplift from historical contradiction-outcome mapping
+
+  Phase 5: FUSION MODEL & PREDICTIONS (Day 3)
+  ────────────────────────────────────────────
+  - Combine all feature groups into unified feature matrix
+  - Train multi-target prediction model (LightGBM / XGBoost)
+  - Run ablation study (baseline → +each module)
+  - Generate SHAP explanations
+
+  Phase 6: DASHBOARD & DEMO (Day 3-4)
+  ────────────────────────────────────
+  - Build interactive patient dashboard (Streamlit / Plotly)
+  - Record 10-minute video walkthrough
+  - Finalize documentation and reproducibility kit
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  11. TECH STACK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Language:     Python 3.10+
+  Data:         pandas, numpy, polars
+  ML:           scikit-learn, LightGBM/XGBoost, PyTorch (optional)
+  NLP:          spaCy (medicalNER), transformers (BioBERT/ClinicalBERT)
+  Explainability: SHAP, LIME
+  Visualization: matplotlib, seaborn, plotly
+  Dashboard:    Streamlit or Gradio
+  Pipeline:     single run_pipeline.py script
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  12. ONE-LINE PITCH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  "ICTS fuses patient timelines, organ reserve intelligence, and clinical
+   contradiction detection into a single system that predicts patient
+   outcomes, catches hidden deterioration, and gives clinicians the
+   complete picture — not just numbers, but the story behind them."
+
+================================================================================

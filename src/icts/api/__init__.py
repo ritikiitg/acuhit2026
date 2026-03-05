@@ -1,0 +1,1 @@
+"""ICTS FastAPI Application."""

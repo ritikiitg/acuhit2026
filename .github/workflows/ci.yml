@@ -1,0 +1,61 @@
+name: ICTS CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.11"
+  ICTS_ENV: "development"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install Poetry
+        run: pip install poetry
+      - name: Install dependencies
+        run: poetry install --with dev
+      - name: Run Ruff linter
+        run: poetry run ruff check src/ tests/
+      - name: Run type checks
+        run: poetry run mypy src/icts/ --ignore-missing-imports
+
+  test:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install Poetry
+        run: pip install poetry
+      - name: Install dependencies
+        run: poetry install --with dev
+      - name: Run unit tests
+        run: poetry run pytest tests/unit/ -v --tb=short --junitxml=reports/junit.xml
+      - name: Run tests with coverage
+        run: poetry run pytest --cov=src/icts --cov-report=term --cov-report=xml:reports/coverage.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: reports/
+
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build --target api -t icts-api:${{ github.sha }} .
+      - name: Verify Docker image
+        run: docker run --rm icts-api:${{ github.sha }} python -c "import icts; print(icts.__version__)"
