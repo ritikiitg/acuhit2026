@@ -1,4 +1,4 @@
-# 🧠 ICTS — Intelligent Clinical Trajectory System
+# <img src="assets/logoo.png" alt="ICTS Logo" width="30" /> ICTS — Intelligent Clinical Trajectory System
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -8,12 +8,12 @@
 > **Next-generation ICU decision support** — fusing patient timelines, organ reserve intelligence, and clinical contradiction detection to predict outcomes before they happen.
 
 <p align="center">
-  <img src="assets/logoo.png" alt="ICTS Logo" width="160" />
+  <img src="assets/logoo.png" alt="ICTS Logo" width="100" />
 </p>
 
 ---
 
-## 🧠 What is ICTS?
+## <img src="assets/logoo.png" alt="ICTS Logo" width="30" /> What is ICTS?
 
 ICTS is an **AI-powered clinical intelligence system** built for the **ACUHIT Hackathon 2026** (Acıbadem University — Future of Health Technologies). It moves beyond static scoring (SOFA, APACHE) by analyzing **how patients change over time**, fusing labs, vitals, and clinical notes into a unified intelligence layer.
 
