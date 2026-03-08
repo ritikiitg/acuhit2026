@@ -9,8 +9,6 @@ since one failing organ drags down the entire prognosis.
 
 from __future__ import annotations
 
-import numpy as np
-
 from icts.domain.scores import GlobalReserveIndex, OrganSystem, TrendDirection
 from icts.logging import get_logger
 

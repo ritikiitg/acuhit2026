@@ -7,14 +7,13 @@ and run the ICTS NLP pipeline (contradiction detection) on them.
 
 from __future__ import annotations
 
-import io
 from datetime import datetime
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
+from icts.dashboard.components.sound import play_received, play_send
 from icts.dashboard.components.theme import COLORS, render_kpi_card
-from icts.dashboard.components.sound import play_send, play_received
 
 
 def render_upload() -> None:
@@ -22,7 +21,7 @@ def render_upload() -> None:
 
     # ── Header ────────────────────────────────────────────────────
     st.markdown(
-        f"""
+        """
         <div class="fade-in">
             <div class="page-header">Upload Clinical Reports</div>
             <div class="page-subtitle">
@@ -35,8 +34,8 @@ def render_upload() -> None:
     )
 
     # ── Upload Section ────────────────────────────────────────────
-    st.markdown(f'<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">📤 Upload Documents</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">📤 Upload Documents</div>', unsafe_allow_html=True)
 
     c1, c2 = st.columns([2, 1])
 
@@ -77,7 +76,7 @@ def render_upload() -> None:
     if uploaded_files:
         play_received()
 
-        st.markdown(f'<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
         st.markdown(f'<div class="section-header">📋 Uploaded Documents ({len(uploaded_files)})</div>', unsafe_allow_html=True)
 
         for i, uploaded_file in enumerate(uploaded_files):
@@ -168,8 +167,8 @@ def render_upload() -> None:
     # ── Show previous analysis if exists ──────────────────────────
     if "upload_analysis" in st.session_state and not uploaded_files:
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">📊 Previous Analysis Results</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">📊 Previous Analysis Results</div>', unsafe_allow_html=True)
         _display_analysis(st.session_state.upload_analysis)
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -221,7 +220,6 @@ def _extract_claims_from_text(text: str) -> list[dict]:
         "unstable", "abnormal", "elevated", "concerning",
     ]
 
-    text_lower = text.lower()
     sentences = [s.strip() for s in text.replace("\n", ".").split(".") if len(s.strip()) > 10]
 
     for sentence in sentences[:50]:  # Limit to first 50 sentences
@@ -301,7 +299,7 @@ def _display_analysis(results: dict) -> None:
     # Claims
     if results["claims"]:
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🔍 Extracted Claims</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🔍 Extracted Claims</div>', unsafe_allow_html=True)
 
         for claim in results["claims"][:15]:
             color = COLORS["accent_green"] if claim["assessment"] == "POSITIVE" else COLORS["accent_pink"]
@@ -338,7 +336,7 @@ def _display_analysis(results: dict) -> None:
     # Risk Flags
     if results["risk_flags"]:
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🚨 Risk Flags</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🚨 Risk Flags</div>', unsafe_allow_html=True)
         for flag in results["risk_flags"]:
             st.markdown(
                 f"""

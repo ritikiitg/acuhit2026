@@ -1,26 +1,21 @@
 """Unit tests for ICTS pipeline modules."""
 
-import numpy as np
 import pandas as pd
-import pytest
 
-from icts.data.synthetic import SyntheticDataGenerator
 from icts.data.preprocessor import Preprocessor
+from icts.data.synthetic import SyntheticDataGenerator
 from icts.data.validators import DataValidator
-from icts.modules.trajectory.engine import TrajectoryEngine
-from icts.modules.trajectory.timeline import TimelineBuilder
-from icts.modules.trajectory.features import TemporalFeatureExtractor
-from icts.modules.organ_scores.cardiac import CardiacScorer
-from icts.modules.organ_scores.respiratory import RespiratoryScorer
-from icts.modules.organ_scores.renal import RenalScorer
-from icts.modules.organ_scores.inflammatory import InflammatoryScorer
-from icts.modules.organ_scores.scorer import MORSScorer
-from icts.modules.organ_scores.gri import compute_gri
+from icts.domain.scores import OrganSystem, TrendDirection
 from icts.modules.contradiction.claim_extractor import ClaimExtractor
 from icts.modules.contradiction.detector import ContradictionDetector
+from icts.modules.organ_scores.cardiac import CardiacScorer
+from icts.modules.organ_scores.gri import compute_gri
+from icts.modules.organ_scores.renal import RenalScorer
+from icts.modules.organ_scores.scorer import MORSScorer
+from icts.modules.trajectory.engine import TrajectoryEngine
+from icts.modules.trajectory.features import TemporalFeatureExtractor
+from icts.modules.trajectory.timeline import TimelineBuilder
 from icts.prediction.features import FeatureAssembler
-from icts.domain.scores import OrganSystem, TrendDirection
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # Synthetic Data Tests

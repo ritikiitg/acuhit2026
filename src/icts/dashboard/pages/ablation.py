@@ -4,12 +4,15 @@ Ablation Study Page — Module contribution analysis and feature importance.
 
 from __future__ import annotations
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
-from icts.dashboard.components.theme import COLORS, render_kpi_card, render_glass_card, render_stat_row
 from icts.dashboard.components.charts import create_bar_chart, create_donut_chart
-from icts.dashboard.components.sound import play_send, play_received
+from icts.dashboard.components.sound import play_received, play_send
+from icts.dashboard.components.theme import (
+    COLORS,
+    render_kpi_card,
+)
 
 
 def render_ablation() -> None:
@@ -19,7 +22,7 @@ def render_ablation() -> None:
 
     # ── Header ────────────────────────────────────────────────────
     st.markdown(
-        f"""
+        """
         <div class="fade-in">
             <div class="page-header">Ablation Study & Model Insights</div>
             <div class="page-subtitle">
@@ -33,7 +36,7 @@ def render_ablation() -> None:
 
     # ── Run Ablation Button ───────────────────────────────────────
     st.markdown(
-        f"""
+        """
         <div class="fade-in-d1" style="margin-bottom: 20px;">
         """,
         unsafe_allow_html=True,
@@ -56,15 +59,11 @@ def render_ablation() -> None:
 def _run_ablation(data: dict) -> None:
     """Run the ablation study and store results."""
     from icts.prediction.ablation import AblationRunner
-    from icts.prediction.features import FeatureAssembler
 
     features = data["features"]
     patients = data["patients"]
 
     targets = patients[["patient_id", "trajectory", "los_days"]].copy()
-
-    assembler = FeatureAssembler()
-    feature_names = assembler.get_feature_names(features)
 
     ablation = AblationRunner(seed=42)
     results = ablation.run(features, targets)
@@ -76,8 +75,8 @@ def _display_ablation_results(results: pd.DataFrame) -> None:
     """Display ablation study results."""
 
     # ── Accuracy Comparison ───────────────────────────────────────
-    st.markdown(f'<div class="glass-card fade-in">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">🎯 Prognosis Accuracy by Stage</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">🎯 Prognosis Accuracy by Stage</div>', unsafe_allow_html=True)
 
     if "prognosis_cv_accuracy_mean" in results.columns:
         fig = create_bar_chart(
@@ -90,8 +89,8 @@ def _display_ablation_results(results: pd.DataFrame) -> None:
     st.markdown("</div>", unsafe_allow_html=True)
 
     # ── LOS MAE Comparison ────────────────────────────────────────
-    st.markdown(f'<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">⏱️ Length of Stay MAE by Stage</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">⏱️ Length of Stay MAE by Stage</div>', unsafe_allow_html=True)
 
     if "los_cv_mae_mean" in results.columns:
         fig = create_bar_chart(
@@ -104,8 +103,8 @@ def _display_ablation_results(results: pd.DataFrame) -> None:
     st.markdown("</div>", unsafe_allow_html=True)
 
     # ── Results Table ─────────────────────────────────────────────
-    st.markdown(f'<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">📋 Detailed Results</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">📋 Detailed Results</div>', unsafe_allow_html=True)
     st.dataframe(results, use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -114,8 +113,8 @@ def _display_feature_analysis(features: pd.DataFrame) -> None:
     """Display feature analysis without running full ablation."""
 
     # ── Feature Counts by Module ──────────────────────────────────
-    st.markdown(f'<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">🧩 Feature Distribution by Module</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">🧩 Feature Distribution by Module</div>', unsafe_allow_html=True)
 
     from icts.prediction.explainer import SHAPExplainer
     explainer = SHAPExplainer()

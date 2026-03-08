@@ -5,25 +5,25 @@ Contradictions Page — Clinical contradiction feed, severity breakdown, and ris
 from __future__ import annotations
 
 import streamlit as st
-import pandas as pd
 
-from icts.dashboard.components.theme import (
-    COLORS, render_kpi_card, render_alert_card, render_badge,
-)
-from icts.dashboard.components.charts import create_donut_chart, create_bar_chart
+from icts.dashboard.components.charts import create_bar_chart, create_donut_chart
 from icts.dashboard.components.sound import play_received
+from icts.dashboard.components.theme import (
+    COLORS,
+    render_alert_card,
+    render_kpi_card,
+)
 
 
 def render_contradictions() -> None:
     """Render the contradictions page."""
     data = st.session_state.data
-    patients = data["patients"]
     ccd = data["ccd_features"]
     alerts = data["alerts"]
 
     # ── Header ────────────────────────────────────────────────────
     st.markdown(
-        f"""
+        """
         <div class="fade-in">
             <div class="page-header">Clinical Contradiction Detector</div>
             <div class="page-subtitle">
@@ -79,8 +79,8 @@ def render_contradictions() -> None:
     c1, c2 = st.columns(2)
 
     with c1:
-        st.markdown(f'<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🎯 Severity Distribution</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🎯 Severity Distribution</div>', unsafe_allow_html=True)
         fig = create_donut_chart(
             labels=list(severity_counts.keys()),
             values=list(severity_counts.values()),
@@ -91,8 +91,8 @@ def render_contradictions() -> None:
         st.markdown("</div>", unsafe_allow_html=True)
 
     with c2:
-        st.markdown(f'<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">👤 Most Affected Patients</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">👤 Most Affected Patients</div>', unsafe_allow_html=True)
         patient_counts = {}
         for a in alerts:
             patient_counts[a["patient_id"]] = patient_counts.get(a["patient_id"], 0) + 1
@@ -109,8 +109,8 @@ def render_contradictions() -> None:
 
     # ── CCD Feature Summary ───────────────────────────────────────
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown(f'<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">📊 Contradiction Feature Matrix</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">📊 Contradiction Feature Matrix</div>', unsafe_allow_html=True)
 
     if "n_claims" in ccd.columns:
         summary_cols = ["n_claims", "n_contradictions", "contradiction_ratio", "max_risk_uplift", "n_hedged_claims"]
@@ -124,8 +124,8 @@ def render_contradictions() -> None:
 
     # ── Alert Feed ────────────────────────────────────────────────
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown(f'<div class="glass-card fade-in-d4">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">🔔 Live Alert Feed</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d4">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">🔔 Live Alert Feed</div>', unsafe_allow_html=True)
 
     severity_filter = st.multiselect(
         "Filter by severity",

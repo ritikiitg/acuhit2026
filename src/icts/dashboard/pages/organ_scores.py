@@ -5,27 +5,27 @@ Organ Scores Page — MORS heatmap, distribution, and trend analysis.
 from __future__ import annotations
 
 import streamlit as st
-import pandas as pd
-import numpy as np
 
-from icts.dashboard.components.theme import (
-    COLORS, render_kpi_card, render_score_bar, render_stat_row,
-)
 from icts.dashboard.components.charts import (
-    create_heatmap, create_bar_chart, create_gauge_chart, create_donut_chart,
+    create_bar_chart,
+    create_donut_chart,
+    create_gauge_chart,
+    create_heatmap,
 )
 from icts.dashboard.components.sound import play_received
+from icts.dashboard.components.theme import (
+    render_kpi_card,
+)
 
 
 def render_organ_scores() -> None:
     """Render the organ scores page."""
     data = st.session_state.data
-    patients = data["patients"]
     mors = data["mors_features"]
 
     # ── Header ────────────────────────────────────────────────────
     st.markdown(
-        f"""
+        """
         <div class="fade-in">
             <div class="page-header">Multi-Organ Reserve Scores</div>
             <div class="page-subtitle">
@@ -68,8 +68,8 @@ def render_organ_scores() -> None:
 
     # ── Heatmap ───────────────────────────────────────────────────
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown(f'<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">🗺️ Patient × Organ System Heatmap</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">🗺️ Patient × Organ System Heatmap</div>', unsafe_allow_html=True)
 
     score_cols = [c for c in ["cardiac_score", "respiratory_score", "renal_score", "inflammatory_score", "gri_score"] if c in mors.columns]
     if score_cols:
@@ -100,8 +100,8 @@ def render_organ_scores() -> None:
     c1, c2 = st.columns(2)
 
     with c1:
-        st.markdown(f'<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🎯 Weakest System Distribution</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🎯 Weakest System Distribution</div>', unsafe_allow_html=True)
         if "weakest_system" in mors.columns:
             weakest = mors["weakest_system"].value_counts()
             fig = create_donut_chart(
@@ -114,8 +114,8 @@ def render_organ_scores() -> None:
         st.markdown("</div>", unsafe_allow_html=True)
 
     with c2:
-        st.markdown(f'<div class="glass-card fade-in-d4">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">📊 Average Score Comparison</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d4">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">📊 Average Score Comparison</div>', unsafe_allow_html=True)
         avgs = []
         names = []
         colors_list = []
@@ -132,8 +132,8 @@ def render_organ_scores() -> None:
 
     # ── Statistics ────────────────────────────────────────────────
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown(f'<div class="glass-card fade-in">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">📋 Detailed Statistics</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">📋 Detailed Statistics</div>', unsafe_allow_html=True)
 
     if score_cols:
         stats_df = mors[score_cols].describe().round(1)

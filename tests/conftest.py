@@ -4,7 +4,6 @@ Pytest shared fixtures for ICTS test suite.
 
 import pandas as pd
 import pytest
-import numpy as np
 
 from icts.data.synthetic import SyntheticDataGenerator
 

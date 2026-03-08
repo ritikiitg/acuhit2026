@@ -10,8 +10,8 @@ from __future__ import annotations
 import base64
 from pathlib import Path
 
-import streamlit as st
 import streamlit.components.v1 as components
+
 
 # Sound file paths
 def _find_sounds_dir() -> Path:

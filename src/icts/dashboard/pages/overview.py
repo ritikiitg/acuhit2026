@@ -5,17 +5,19 @@ Overview Page — System-wide KPIs, cohort distribution, and summary stats.
 from __future__ import annotations
 
 import streamlit as st
-import pandas as pd
-import numpy as np
 
-from icts.dashboard.components.theme import (
-    COLORS, render_kpi_card, render_glass_card, render_badge,
-    render_alert_card, render_stat_row,
-)
 from icts.dashboard.components.charts import (
-    create_donut_chart, create_bar_chart, create_gauge_chart,
+    create_bar_chart,
+    create_donut_chart,
+    create_gauge_chart,
 )
 from icts.dashboard.components.sound import play_received
+from icts.dashboard.components.theme import (
+    COLORS,
+    render_alert_card,
+    render_kpi_card,
+    render_stat_row,
+)
 
 
 def render_overview() -> None:
@@ -23,7 +25,6 @@ def render_overview() -> None:
     data = st.session_state.data
     patients = data["patients"]
     mors = data["mors_features"]
-    ccd = data["ccd_features"]
     alerts = data["alerts"]
 
     # ── Header ────────────────────────────────────────────────────
@@ -72,8 +73,8 @@ def render_overview() -> None:
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown(f'<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🎯 Patient Trajectory Distribution</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🎯 Patient Trajectory Distribution</div>', unsafe_allow_html=True)
         if "trajectory" in patients.columns:
             traj_counts = patients["trajectory"].value_counts()
             fig = create_donut_chart(
@@ -86,8 +87,8 @@ def render_overview() -> None:
         st.markdown("</div>", unsafe_allow_html=True)
 
     with col2:
-        st.markdown(f'<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🧠 Global Reserve Index</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🧠 Global Reserve Index</div>', unsafe_allow_html=True)
         fig = create_gauge_chart(avg_gri, "Population Average GRI")
         st.plotly_chart(fig, use_container_width=True)
 
@@ -111,8 +112,8 @@ def render_overview() -> None:
 
     # ── Organ Scores Summary ──────────────────────────────────────
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown(f'<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">❤️ Organ System Reserve Overview</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">❤️ Organ System Reserve Overview</div>', unsafe_allow_html=True)
 
     organ_cols = st.columns(4)
     systems = [
@@ -141,8 +142,8 @@ def render_overview() -> None:
     # ── Recent Alerts ─────────────────────────────────────────────
     if alerts:
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="glass-card fade-in-d4">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🚨 Recent Contradiction Alerts</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d4">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🚨 Recent Contradiction Alerts</div>', unsafe_allow_html=True)
 
         # Show top 5 most severe
         sorted_alerts = sorted(
@@ -168,8 +169,8 @@ def render_overview() -> None:
     st.markdown("<br>", unsafe_allow_html=True)
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown(f'<div class="glass-card fade-in">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">📋 Cohort Summary</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">📋 Cohort Summary</div>', unsafe_allow_html=True)
         avg_age = patients["age"].mean() if "age" in patients.columns else 0
         avg_los = patients["los_days"].mean() if "los_days" in patients.columns else 0
         st.markdown(render_stat_row("Average Age", f"{avg_age:.0f} yrs", "👤"), unsafe_allow_html=True)
@@ -179,8 +180,8 @@ def render_overview() -> None:
         st.markdown("</div>", unsafe_allow_html=True)
 
     with c2:
-        st.markdown(f'<div class="glass-card fade-in">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🧩 Module Health</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🧩 Module Health</div>', unsafe_allow_html=True)
         st.markdown(render_stat_row("Trajectory Engine", "✅ Active", "⏱️", COLORS['accent_green']), unsafe_allow_html=True)
         st.markdown(render_stat_row("MORS Scorer", "✅ Active", "❤️", COLORS['accent_green']), unsafe_allow_html=True)
         st.markdown(render_stat_row("Contradiction Detector", "✅ Active", "⚠️", COLORS['accent_green']), unsafe_allow_html=True)

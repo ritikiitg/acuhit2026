@@ -12,6 +12,7 @@ from pathlib import Path
 
 import streamlit as st
 
+
 # ── Logo as base64 for favicon + sidebar ──────────────────────
 def _get_logo_base64() -> str:
     """Read logoo.png and return base64-encoded string."""
@@ -40,13 +41,13 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-from icts.dashboard.components.theme import inject_custom_css, COLORS
 from icts.dashboard.components.sound import inject_sound_players, play_received
+from icts.dashboard.components.theme import COLORS, inject_custom_css
+from icts.dashboard.pages.ablation import render_ablation
+from icts.dashboard.pages.contradictions import render_contradictions
+from icts.dashboard.pages.organ_scores import render_organ_scores
 from icts.dashboard.pages.overview import render_overview
 from icts.dashboard.pages.patient_detail import render_patient_detail
-from icts.dashboard.pages.organ_scores import render_organ_scores
-from icts.dashboard.pages.contradictions import render_contradictions
-from icts.dashboard.pages.ablation import render_ablation
 from icts.dashboard.pages.upload import render_upload
 
 
@@ -189,12 +190,11 @@ def main() -> None:
 @st.cache_data(ttl=3600)
 def _load_pipeline_data() -> dict:
     """Run the ICTS pipeline and cache results."""
-    import pandas as pd
-    from icts.data.synthetic import SyntheticDataGenerator
     from icts.data.preprocessor import Preprocessor
-    from icts.modules.trajectory.engine import TrajectoryEngine
-    from icts.modules.organ_scores.scorer import MORSScorer
+    from icts.data.synthetic import SyntheticDataGenerator
     from icts.modules.contradiction.detector import ContradictionDetector
+    from icts.modules.organ_scores.scorer import MORSScorer
+    from icts.modules.trajectory.engine import TrajectoryEngine
     from icts.prediction.features import FeatureAssembler
 
     # Generate synthetic data

@@ -9,7 +9,7 @@ from free-text clinical notes using rule-based pattern matching.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import pandas as pd
 

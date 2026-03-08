@@ -4,11 +4,7 @@ Reusable Plotly Chart Components — Premium animated charts for the dashboard.
 
 from __future__ import annotations
 
-from typing import Any
-
 import plotly.graph_objects as go
-import plotly.express as px
-import numpy as np
 
 # Premium color palette
 CHART_COLORS = [

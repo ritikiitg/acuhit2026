@@ -27,6 +27,11 @@ env/
 .env.local
 .env.production
 
+# Large media files
+*.mp4
+*.avi
+*.mov
+
 # Data (large files)
 data/raw/
 data/processed/

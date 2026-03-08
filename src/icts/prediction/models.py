@@ -14,15 +14,11 @@ from typing import Any
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import StratifiedKFold, KFold
 from sklearn.metrics import (
     accuracy_score,
-    f1_score,
     mean_absolute_error,
-    mean_squared_error,
-    r2_score,
-    roc_auc_score,
 )
+from sklearn.model_selection import KFold, StratifiedKFold
 from sklearn.preprocessing import LabelEncoder
 
 from icts.logging import get_logger

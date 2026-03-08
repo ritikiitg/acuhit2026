@@ -5,17 +5,19 @@ Patient Detail Page — Deep dive into a single patient's clinical trajectory.
 from __future__ import annotations
 
 import streamlit as st
-import pandas as pd
-import numpy as np
 
-from icts.dashboard.components.theme import (
-    COLORS, render_kpi_card, render_alert_card, render_badge,
-    render_score_bar, render_stat_row, DIRECTION_COLORS,
-)
 from icts.dashboard.components.charts import (
-    create_radar_chart, create_timeline_chart, create_gauge_chart,
+    create_gauge_chart,
+    create_radar_chart,
+    create_timeline_chart,
 )
-from icts.dashboard.components.sound import play_click
+from icts.dashboard.components.theme import (
+    COLORS,
+    DIRECTION_COLORS,
+    render_alert_card,
+    render_kpi_card,
+    render_score_bar,
+)
 
 
 def render_patient_detail() -> None:
@@ -23,7 +25,6 @@ def render_patient_detail() -> None:
     data = st.session_state.data
     patients = data["patients"]
     mors = data["mors_features"]
-    ccd = data["ccd_features"]
     alerts = data["alerts"]
     traj = data["traj_features"]
     labs = data["labs"]
@@ -31,7 +32,7 @@ def render_patient_detail() -> None:
 
     # ── Header ────────────────────────────────────────────────────
     st.markdown(
-        f"""
+        """
         <div class="fade-in">
             <div class="page-header">Patient Detail</div>
             <div class="page-subtitle">
@@ -48,7 +49,6 @@ def render_patient_detail() -> None:
 
     patient = patients[patients["patient_id"] == selected].iloc[0]
     patient_mors = mors[mors["patient_id"] == selected]
-    patient_ccd = ccd[ccd["patient_id"] == selected]
     patient_traj = traj[traj["patient_id"] == selected]
     patient_alerts = [a for a in alerts if a["patient_id"] == selected]
     patient_labs = labs[labs["patient_id"] == selected]
@@ -95,8 +95,8 @@ def render_patient_detail() -> None:
     col1, col2 = st.columns([1, 1])
 
     with col1:
-        st.markdown(f'<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">🎯 Organ Reserve Profile</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d1">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🎯 Organ Reserve Profile</div>', unsafe_allow_html=True)
         if not patient_mors.empty:
             row = patient_mors.iloc[0]
             categories = ["Cardiac", "Respiratory", "Renal", "Inflammatory"]
@@ -111,8 +111,8 @@ def render_patient_detail() -> None:
         st.markdown("</div>", unsafe_allow_html=True)
 
     with col2:
-        st.markdown(f'<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">📊 Organ Score Breakdown</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in-d2">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">📊 Organ Score Breakdown</div>', unsafe_allow_html=True)
         if not patient_mors.empty:
             row = patient_mors.iloc[0]
             for system, name, emoji in [
@@ -149,8 +149,8 @@ def render_patient_detail() -> None:
 
     # ── Lab Trends ────────────────────────────────────────────────
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown(f'<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">🔬 Lab Value Trends</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in-d3">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">🔬 Lab Value Trends</div>', unsafe_allow_html=True)
 
     if not patient_labs.empty and "test_name" in patient_labs.columns:
         test_names = patient_labs["test_name"].unique().tolist()
@@ -171,8 +171,8 @@ def render_patient_detail() -> None:
     st.markdown("</div>", unsafe_allow_html=True)
 
     # ── Vital Signs ───────────────────────────────────────────────
-    st.markdown(f'<div class="glass-card fade-in">', unsafe_allow_html=True)
-    st.markdown(f'<div class="section-header">💓 Vital Sign Trends</div>', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card fade-in">', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">💓 Vital Sign Trends</div>', unsafe_allow_html=True)
 
     if not patient_vitals.empty and "vital_type" in patient_vitals.columns:
         vital_types = patient_vitals["vital_type"].unique().tolist()
@@ -194,8 +194,8 @@ def render_patient_detail() -> None:
 
     # ── Trajectory Features ───────────────────────────────────────
     if not patient_traj.empty:
-        st.markdown(f'<div class="glass-card fade-in">', unsafe_allow_html=True)
-        st.markdown(f'<div class="section-header">⏱️ Temporal Intelligence</div>', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">⏱️ Temporal Intelligence</div>', unsafe_allow_html=True)
 
         t = patient_traj.iloc[0]
         t_cols = st.columns(4)
@@ -213,7 +213,7 @@ def render_patient_detail() -> None:
 
     # ── Contradiction Alerts ──────────────────────────────────────
     if patient_alerts:
-        st.markdown(f'<div class="glass-card fade-in">', unsafe_allow_html=True)
+        st.markdown('<div class="glass-card fade-in">', unsafe_allow_html=True)
         st.markdown(
             f'<div class="section-header">🚨 Contradiction Alerts <span class="badge critical" style="margin-left: 8px;">{len(patient_alerts)}</span></div>',
             unsafe_allow_html=True,
